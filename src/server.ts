@@ -12,13 +12,16 @@ const flagsmith = createFlagsmith({
 });
 const allowVariantOverride = env.NODE_ENV === 'development';
 
-const server = createApp({ db: pool, experiment: createExperiment(flagsmith), allowVariantOverride }).listen(
-  env.PORT,
-  () => {
-    console.log(`RankWars API listening on http://localhost:${env.PORT} (NODE_ENV=${env.NODE_ENV})`);
-    if (allowVariantOverride) console.log('?variant= override is ENABLED (development only)');
-  },
-);
+const server = createApp({
+  db: pool,
+  experiment: createExperiment(flagsmith),
+  allowVariantOverride,
+  simMode: env.SIM_MODE,
+}).listen(env.PORT, () => {
+  console.log(`RankWars API listening on http://localhost:${env.PORT} (NODE_ENV=${env.NODE_ENV})`);
+  if (allowVariantOverride) console.log('?variant= override is ENABLED (development only)');
+  if (env.SIM_MODE) console.log('SIM_MODE: GET /dev/products is enabled');
+});
 
 // Order matters:
 // 1. stop accepting requests and let in-flight ones finish (they may still buffer events),

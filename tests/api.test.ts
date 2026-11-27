@@ -109,6 +109,22 @@ describe('production mode (no override)', () => {
   });
 });
 
+describe('GET /dev/products', () => {
+  it('does not exist unless simMode is on', async () => {
+    await start(false);
+    expect((await fetch(`${base}/dev/products`)).status).toBe(404);
+  });
+
+  it('lists the catalogue (no variant info) in simMode', async () => {
+    server = createApp({ db, experiment, allowVariantOverride: false, simMode: true }).listen(0);
+    await new Promise((r) => server.once('listening', r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const body = await (await fetch(`${base}/dev/products`)).json();
+    expect(body).toHaveLength(2);
+    expect(Object.keys(body[0]).sort()).toEqual(['category', 'id', 'name', 'salesCount']);
+  });
+});
+
 describe('development mode (override allowed)', () => {
   beforeEach(() => start(true));
 

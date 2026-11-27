@@ -9,6 +9,11 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   PORT: z.coerce.number().int().positive().default(3000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // Enables GET /dev/products for scripts/simulate.ts. Keep off otherwise.
+  SIM_MODE: z
+    .enum(['true', 'false', ''])
+    .default('false')
+    .transform((v) => v === 'true'),
   FLAGSMITH_SERVER_KEY: z.string().min(1, 'FLAGSMITH_SERVER_KEY is required (Environment settings -> Keys)'),
   // Self-hosted Flagsmith only. Leave empty for Flagsmith Cloud.
   FLAGSMITH_API_URL: optionalUrl,

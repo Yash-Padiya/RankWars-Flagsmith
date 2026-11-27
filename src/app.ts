@@ -2,12 +2,14 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import type { Queryable } from './db.js';
 import type { Experiment } from './experiment.js';
 import { clickRouter } from './http/clickRoute.js';
+import { devRouter } from './http/devRoute.js';
 import { searchRouter } from './http/searchRoute.js';
 
 export interface AppDeps {
   db: Queryable;
   experiment: Experiment;
   allowVariantOverride: boolean;
+  simMode?: boolean; // enables GET /dev/products for the traffic simulator
 }
 
 // Dependencies are injected (not globals) so tests can pass a fake experiment
@@ -23,6 +25,7 @@ export function createApp(deps: AppDeps) {
 
   app.use(searchRouter(deps));
   app.use(clickRouter(deps));
+  if (deps.simMode) app.use(devRouter(deps.db));
 
   // Express 5 forwards rejected async handlers here automatically.
   app.use((err: Error & { type?: string }, _req: Request, res: Response, _next: NextFunction) => {
