@@ -206,7 +206,8 @@ For each shopper:
    `[0.60, 0.40, 0.30, 0.22, 0.16, 0.12, 0.09, 0.07, 0.05, 0.04][p-1]`, otherwise no click.
 5. Random 50–300 ms delay between shoppers.
 
-All probabilities are in `CONFIG` at the top of the file.
+All probabilities are in `CONFIG` in [`scripts/simConfig.ts`](scripts/simConfig.ts), shared with the
+expected-value calculation below.
 
 ### Why it is fair, not rigged
 
@@ -226,7 +227,9 @@ All probabilities are in `CONFIG` at the top of the file.
   | niche-intent shoppers | 3.42% | 3.35% |
   | overall (70/30 mix) | 3.06% | 17.28% |
 
-  Hybrid wins only when demand follows popularity. Run with `--popular-share 0` and the lift disappears.
+  Reproduce with `npm run expected` (no randomness, no Flagsmith: it runs both rankers on the seeded
+  catalogue). Hybrid wins only when demand follows popularity: `npm run expected -- --popular-share 0`
+  shows no lift, and `npm run simulate -- --popular-share 0` confirms it with live traffic.
 - **Two independent measurements.** Flagsmith computes results from its own events; `npm run report`
   recomputes them from Postgres, using the same population (exposed searches only).
 
@@ -305,7 +308,7 @@ every few minutes.
 ```
 migrations/          001_init.sql, 002_experiment_assignment.sql
 public/index.html    demo search page (vanilla JS)
-scripts/             migrate, seed, simulate (+ simLib), report
+scripts/             migrate, seed, simulate (+ simLib, simConfig), report, expected
 src/config/          ranking weights
 src/rankers/         controlRanker, hybridRanker
 src/http/            search, click, dev routes
@@ -360,3 +363,9 @@ Prerequisite: the code in a Git repository Render can access (GitHub, GitLab or 
 
 Render sends `SIGTERM` on deploys and restarts; the server's shutdown handler flushes buffered
 Flagsmith events before exiting.
+
+---
+
+## License
+
+[MIT](LICENSE)

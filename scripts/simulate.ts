@@ -5,42 +5,13 @@
 //   npm run simulate -- --users 300 --concurrency 5 --base-url http://localhost:3000 [--seed 42]
 //
 // Server must run with NODE_ENV=production (no override, variant hidden) and SIM_MODE=true.
+//
+// Model parameters (target mix, click probabilities, delays, queries) live in
+// ./simConfig.ts, shared with expected.ts.
 import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
+import { CONFIG, queriesFor } from './simConfig.js';
 import { decideClick, mulberry32, pickTarget, pickUniform, type ShopperMode, type SimProduct } from './simLib.js';
-
-// ---------------------------------------------------------------------------
-// Model parameters: every probability lives here.
-// ---------------------------------------------------------------------------
-const CONFIG = {
-  // Share of shoppers whose target is chosen in proportion to sales_count.
-  // The rest (1 - this) pick uniformly at random within the category.
-  popularityWeightedShare: 0.7,
-  // P(click | target shown at position p), p = 1..10. Classic position-bias
-  // curve: people mostly click near the top even when the item is further down.
-  clickProbByPosition: [0.6, 0.4, 0.3, 0.22, 0.16, 0.12, 0.09, 0.07, 0.05, 0.04],
-  // Random pause before each shopper starts (ms), so traffic is not one burst.
-  delayMs: { min: 50, max: 300 },
-  requestTimeoutMs: 10_000,
-  // Broad queries per category. Each one matches EVERY product in its category
-  // (the category name is in the search vector), so every target is findable
-  // and only ranking decides whether it lands in the top 10.
-  // Categories not listed here use their category name as the query.
-  broadQueries: {
-    headphones: ['headphones', 'wireless headphones'],
-    laptops: ['laptop', 'laptops'],
-    'running shoes': ['running shoes'],
-    smartphones: ['smartphone', 'smartphones'],
-    smartwatches: ['smartwatch', 'smartwatches'],
-    'coffee makers': ['coffee maker', 'coffee makers'],
-    backpacks: ['backpack', 'backpacks'],
-    'office chairs': ['office chair', 'office chairs'],
-    'bluetooth speakers': ['bluetooth speaker', 'speakers'],
-    monitors: ['monitor', 'monitors'],
-  } as Record<string, string[]>,
-};
-
-// ---------------------------------------------------------------------------
 
 const { values: args } = parseArgs({
   options: {
@@ -81,7 +52,7 @@ async function http<T>(path: string, init: RequestInit = {}): Promise<T> {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function queryFor(category: string): string {
-  return pickUniform(CONFIG.broadQueries[category] ?? [category], rng);
+  return pickUniform(queriesFor(category), rng);
 }
 
 async function runShopper(byCategory: Map<string, SimProduct[]>, categories: string[]): Promise<ShopperOutcome> {

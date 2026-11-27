@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Product search API A/B testing two ranking algorithms with Flagsmith Experimentation",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -17,7 +18,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "simulate": "tsx scripts/simulate.ts",
-    "report": "tsx scripts/report.ts"
+    "report": "tsx scripts/report.ts",
+    "expected": "tsx scripts/expected.ts"
   },
   "dependencies": {
     "@flagsmith/nodejs": "^9.5.0",
