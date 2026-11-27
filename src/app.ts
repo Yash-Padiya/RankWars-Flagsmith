@@ -1,24 +1,32 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { Queryable } from './db.js';
+import type { Experiment } from './experiment.js';
 import { clickRouter } from './http/clickRoute.js';
 import { searchRouter } from './http/searchRoute.js';
 
-// App is built from a db handle (not a global) so tests can inject their own.
-export function createApp(db: Queryable) {
+export interface AppDeps {
+  db: Queryable;
+  experiment: Experiment;
+  allowVariantOverride: boolean;
+}
+
+// Dependencies are injected (not globals) so tests can pass a fake experiment
+// and a test database.
+export function createApp(deps: AppDeps) {
   const app = express();
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/health', async (_req, res) => {
-    await db.query('SELECT 1');
+    await deps.db.query('SELECT 1');
     res.json({ status: 'ok' });
   });
 
-  app.use(searchRouter(db));
-  app.use(clickRouter(db));
+  app.use(searchRouter(deps));
+  app.use(clickRouter(deps));
 
   // Express 5 forwards rejected async handlers here automatically.
   app.use((err: Error & { type?: string }, _req: Request, res: Response, _next: NextFunction) => {
-    if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'malformed JSON' });
+    if (err.type === 'entity.parse.failed') return void res.status(400).json({ error: 'malformed JSON' });
     console.error(err);
     res.status(500).json({ error: 'internal error' });
   });
