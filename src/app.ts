@@ -1,9 +1,13 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { Queryable } from './db.js';
 import type { Experiment } from './experiment.js';
 import { clickRouter } from './http/clickRoute.js';
 import { devRouter } from './http/devRoute.js';
 import { searchRouter } from './http/searchRoute.js';
+
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 
 export interface AppDeps {
   db: Queryable;
@@ -17,6 +21,9 @@ export interface AppDeps {
 export function createApp(deps: AppDeps) {
   const app = express();
   app.use(express.json({ limit: '10kb' }));
+  // Demo search page (public/index.html) served from the same origin, so it
+  // calls /search and /click without any CORS setup.
+  app.use(express.static(PUBLIC_DIR));
 
   app.get('/health', async (_req, res) => {
     await deps.db.query('SELECT 1');

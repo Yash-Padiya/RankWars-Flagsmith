@@ -71,12 +71,14 @@ function compare(control: VariantRow, hybrid: VariantRow) {
   const pooled = (control.converted_users + hybrid.converted_users) / (control.users + hybrid.users);
   const se = Math.sqrt(pooled * (1 - pooled) * (1 / control.users + 1 / hybrid.users));
   const z = se === 0 ? 0 : (p2 - p1) / se;
+  const p = 2 * (1 - normalCdf(Math.abs(z)));
   return {
     'control conversion': `${(100 * p1).toFixed(2)}%`,
     'hybrid conversion': `${(100 * p2).toFixed(2)}%`,
     'relative lift': p1 === 0 ? 'n/a' : `${((100 * (p2 - p1)) / p1).toFixed(1)}%`,
     'z score': z.toFixed(2),
-    'p-value (two-sided)': (2 * (1 - normalCdf(Math.abs(z)))).toFixed(4),
+    // A p-value is never exactly 0; "0.0000" would misstate it.
+    'p-value (two-sided)': p < 0.0001 ? '< 0.0001' : p.toFixed(4),
     'hypothesis (lift >= 10%)': p1 > 0 && (p2 - p1) / p1 >= 0.1 ? 'lift met' : 'lift NOT met',
   };
 }

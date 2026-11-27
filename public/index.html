@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RankWars Shop</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --surface: #ffffff; --text: #16181d; --muted: #5f6672;
+      --border: #e2e5ea; --accent: #2f5bea; --accent-text: #ffffff; --ok: #1f8a4c;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111317; --surface: #1a1d23; --text: #eceef2; --muted: #9aa1ad;
+        --border: #2b2f37; --accent: #7d9bff; --accent-text: #0d1020; --ok: #4cc983;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .tagline { color: var(--muted); margin: 0 0 24px; }
+    form { display: flex; gap: 8px; }
+    input[type="search"] {
+      flex: 1; min-width: 0; padding: 12px 14px; font: inherit; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    }
+    input[type="search"]:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button {
+      font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid transparent;
+    }
+    .primary { padding: 12px 20px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+    .chip {
+      padding: 4px 12px; font-size: 0.875rem; background: var(--surface);
+      color: var(--muted); border-color: var(--border);
+    }
+    .status { color: var(--muted); min-height: 1.5em; margin: 20px 0 8px; }
+    ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .result {
+      width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;
+      padding: 14px 16px; background: var(--surface); color: var(--text); border-color: var(--border);
+    }
+    .result:hover { border-color: var(--accent); }
+    .name { font-weight: 600; }
+    .meta { color: var(--muted); font-size: 0.875rem; }
+    .price { font-weight: 600; text-align: right; }
+    .picked { color: var(--ok); font-size: 0.875rem; text-align: right; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.8rem; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .link { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>RankWars Shop</h1>
+    <p class="tagline">Search 600 products across 10 categories.</p>
+
+    <form id="search-form" role="search">
+      <input id="q" type="search" aria-label="Search products" placeholder="Try “wireless headphones”" autocomplete="off" maxlength="200" required />
+      <button class="primary" type="submit">Search</button>
+    </form>
+    <div class="suggestions" id="suggestions"></div>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <ol id="results"></ol>
+
+    <footer>
+      <span>Visitor id: <code id="visitor"></code></span>
+      <button class="link" id="new-visitor" type="button">Start as a new visitor</button>
+    </footer>
+  </main>
+
+  <script>
+    // The visitor id is the experiment identity: the same value is sent with
+    // every search and click, so Flagsmith can join exposure -> conversion.
+    // The variant is deliberately never shown.
+    const STORAGE_KEY = 'rankwars_visitor_id';
+    const SUGGESTIONS = ['wireless headphones', 'running shoes', 'laptop', 'office chair', 'coffee maker', 'monitor'];
+    const price = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
+
+    let memoryId = null; // used when localStorage is unavailable (private mode, blocked storage)
+    function getVisitorId() {
+      try {
+        let id = localStorage.getItem(STORAGE_KEY);
+        if (!id) { id = `web_${crypto.randomUUID()}`; localStorage.setItem(STORAGE_KEY, id); }
+        return id;
+      } catch {
+        return (memoryId ??= `web_${crypto.randomUUID()}`);
+      }
+    }
+    function resetVisitorId() {
+      memoryId = null;
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      showVisitor();
+    }
+    const showVisitor = () => { document.getElementById('visitor').textContent = getVisitorId(); };
+
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (text) => { $('status').textContent = text; };
+
+    async function search(q) {
+      setStatus('Searching…');
+      $('results').replaceChildren();
+      try {
+        const res = await fetch(`/search?q=${encodeURIComponent(q)}`, { headers: { 'x-user-id': getVisitorId() } });
+        if (!res.ok) throw new Error(`search failed (${res.status})`);
+        const { searchLogId, results } = await res.json();
+        setStatus(results.length ? `${results.length} results for “${q}”` : `No results for “${q}”`);
+        $('results').replaceChildren(...results.map((r) => renderResult(r, searchLogId)));
+      } catch (err) {
+        setStatus(`Something went wrong: ${err.message}`);
+      }
+    }
+
+    // Built with textContent (never innerHTML) so product text can't inject markup.
+    function renderResult(r, searchLogId) {
+      const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+      const li = document.createElement('li');
+      const btn = el('button', 'result');
+      btn.type = 'button';
+      btn.append(
+        el('span', 'name', r.name),
+        el('span', 'price', price.format(r.price)),
+        el('span', 'meta', `${r.category} · ★ ${r.rating.toFixed(1)}`),
+        el('span', 'picked', ''),
+      );
+      btn.addEventListener('click', () => recordClick(btn, searchLogId, r), { once: true });
+      li.append(btn);
+      return li;
+    }
+
+    async function recordClick(btn, searchLogId, r) {
+      btn.querySelector('.picked').textContent = 'Selected ✓';
+      try {
+        await fetch('/click', {
+          method: 'POST',
+          keepalive: true, // still delivered if the user navigates away right after clicking
+          headers: { 'content-type': 'application/json', 'x-user-id': getVisitorId() },
+          body: JSON.stringify({ searchLogId, productId: r.id, position: r.position }),
+        });
+      } catch {
+        btn.querySelector('.picked').textContent = 'Could not record click';
+      }
+    }
+
+    $('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = $('q').value.trim();
+      if (q) search(q);
+    });
+    for (const s of SUGGESTIONS) {
+      const chip = Object.assign(document.createElement('button'), { type: 'button', className: 'chip', textContent: s });
+      chip.addEventListener('click', () => { $('q').value = s; search(s); });
+      $('suggestions').append(chip);
+    }
+    $('new-visitor').addEventListener('click', () => { resetVisitorId(); $('results').replaceChildren(); setStatus(''); });
+    showVisitor();
+  </script>
+</body>
+</html>

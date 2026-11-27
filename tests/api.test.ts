@@ -109,6 +109,15 @@ describe('production mode (no override)', () => {
   });
 });
 
+describe('demo page', () => {
+  it('serves public/index.html at /', async () => {
+    await start(false);
+    const res = await fetch(`${base}/`);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('RankWars Shop');
+  });
+});
+
 describe('GET /dev/products', () => {
   it('does not exist unless simMode is on', async () => {
     await start(false);
