@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rankwars-postgres
+    environment:
+      POSTGRES_USER: rankwars
+      POSTGRES_PASSWORD: rankwars
+      POSTGRES_DB: rankwars
+    # 5433 on the host so it never collides with a locally installed Postgres on 5432.
+    # Bound to 127.0.0.1 so the DB is not reachable from your network.
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once on first start: creates the separate database the tests use,
+      # so tests can truncate tables without touching your seeded data.
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rankwars -d rankwars"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
