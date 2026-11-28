@@ -10,10 +10,11 @@ import { searchRouter } from './http/searchRoute.js';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 
-// Generous enough for a real visitor and for our own traffic simulator, just
-// enough to stop a runaway client from hammering Render's free-tier Postgres
-// or burning the Flagsmith event quota.
-const DEFAULT_RATE_LIMIT = { windowMs: 60_000, max: 200 };
+// No real visitor gets anywhere near this; it's sized to clear our own
+// traffic simulator (300 shoppers, concurrency 5, up to 2 requests each) run
+// from a single IP, while still stopping a genuinely runaway/abusive client
+// from hammering Render's free-tier Postgres or the Flagsmith event quota.
+const DEFAULT_RATE_LIMIT = { windowMs: 60_000, max: 1000 };
 
 export interface AppDeps {
   db: Queryable;
