@@ -35,27 +35,48 @@ on position 8, where almost nobody clicks.
 
 ## Results
 
-Simulated run: 300 virtual shoppers, `npm run simulate -- --users 300` (seed `1757663545`),
+Live run against the deployed Render service: 300 virtual shoppers,
+`npm run simulate -- --users 300 --base-url https://rankwars-flagsmith.onrender.com`,
 analysed with `npm run report -- --prefix sim_`:
 
 | Variant | Users | Searches | Clicks | Conversion | Mean click position |
 |---|---:|---:|---:|---:|---:|
-| control | 151 | 151 | 3 | 1.99% | 2.33 |
-| hybrid | 149 | 149 | 24 | **16.11%** | 2.04 |
+| control | 147 | 147 | 2 | 1.36% | 3.00 |
+| hybrid | 153 | 153 | 30 | **19.61%** | 2.20 |
 
-- Relative lift: **+710.7%** (target was ≥ 10%) → **hypothesis supported**
-- Two-proportion z-test: z = 4.27, p < 0.0001
-- Assignment split 151 / 149: Flagsmith's 50/50 bucketing behaved as expected
+- Relative lift: **+1341.2%** (target was ≥ 10%) → **hypothesis supported**
+- Two-proportion z-test: z = 5.12, p < 0.0001
+- Assignment split 147 / 153: Flagsmith's 50/50 bucketing behaved as expected
 - 300 / 300 searches were real exposures (no fallbacks, no overrides)
 
-> 📸 **Screenshot: Flagsmith experiment results**
-> `docs/screenshots/flagsmith-results.png` *(placeholder)*
+![Flagsmith experiment results](docs/screenshots/flagsmith-results.jpg)
+*Live "Hybrid search ranking vs relevance-only" experiment in the Flagsmith dashboard, 301 users enrolled.*
 
-> 📸 **Screenshot: `npm run report` output**
-> `docs/screenshots/report.png` *(placeholder)*
+`npm run report -- --prefix sim_` output, cross-checking the above against RankWars' own Postgres logs:
 
-> 📸 **Screenshot: demo search page**
-> `docs/screenshots/demo-page.png` *(placeholder)*
+```
+Exposed traffic per variant (users starting with "sim_"):
+┌─────────┬───────────┬───────┬──────────┬────────┬─────────────────┬────────┬─────────────────┬─────────────────────┐
+│ (index) │ variant   │ users │ searches │ clicks │ converted_users │ ctr    │ conversion_rate │ mean_click_position │
+├─────────┼───────────┼───────┼──────────┼────────┼─────────────────┼────────┼─────────────────┼─────────────────────┤
+│ 0       │ 'control' │ 147   │ 147      │ 2      │ 2               │ 0.0136 │ 0.0136          │ 3                   │
+│ 1       │ 'hybrid'  │ 153   │ 153      │ 30     │ 30              │ 0.1961 │ 0.1961          │ 2.2                 │
+└─────────┴───────────┴───────┴──────────┴────────┴─────────────────┴────────┴─────────────────┴─────────────────────┘
+Hybrid vs control (per-user conversion):
+┌──────────────────────────┬────────────┐
+│ (index)                  │ Values     │
+├──────────────────────────┼────────────┤
+│ control conversion       │ '1.36%'    │
+│ hybrid conversion        │ '19.61%'   │
+│ relative lift            │ '1341.2%'  │
+│ z score                  │ '5.12'     │
+│ p-value (two-sided)      │ '< 0.0001' │
+│ hypothesis (lift >= 10%) │ 'lift met' │
+└──────────────────────────┴────────────┘
+```
+
+![RankWars Shop demo search page](docs/screenshots/demo-page.jpg)
+*Live demo page on the deployed service, showing a real "wireless headphones" search.*
 
 **How to read this honestly:** the traffic is simulated, so the size of the lift
 depends on the demand model (see [Simulator](#traffic-simulator)). What the
@@ -359,7 +380,7 @@ Prerequisite: the code in a Git repository Render can access (GitHub, GitLab or 
 ⚠️ Seeding truncates `search_logs` and `clicks`, so never run it during an experiment.
 
 **5. Simulate (optional)** from your machine: temporarily set `SIM_MODE=true`, then
-`npm run simulate -- --users 300 --base-url https://<your-service>.onrender.com`.
+`npm run simulate -- --users 300 --base-url https://rankwars-flagsmith.onrender.com`.
 
 Render sends `SIGTERM` on deploys and restarts; the server's shutdown handler flushes buffered
 Flagsmith events before exiting.
