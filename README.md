@@ -41,16 +41,16 @@ analysed with `npm run report -- --prefix sim_`:
 
 | Variant | Users | Searches | Clicks | Conversion | Mean click position |
 |---|---:|---:|---:|---:|---:|
-| control | 147 | 147 | 2 | 1.36% | 3.00 |
-| hybrid | 153 | 153 | 30 | **19.61%** | 2.20 |
+| control | 140 | 140 | 5 | 3.57% | 3.00 |
+| hybrid | 160 | 160 | 23 | **14.37%** | 1.78 |
 
-- Relative lift: **+1341.2%** (target was ≥ 10%) → **hypothesis supported**
-- Two-proportion z-test: z = 5.12, p < 0.0001
-- Assignment split 147 / 153: Flagsmith's 50/50 bucketing behaved as expected
+- Relative lift: **+302.5%** (target was ≥ 10%) → **hypothesis supported**
+- Two-proportion z-test: z = 3.21, p = 0.0013
+- Assignment split 140 / 160: Flagsmith's 50/50 bucketing behaved as expected
 - 300 / 300 searches were real exposures (no fallbacks, no overrides)
 
 ![Flagsmith experiment results](docs/screenshots/flagsmith-results.jpg)
-*Live "Hybrid search ranking vs relevance-only" experiment in the Flagsmith dashboard, 301 users enrolled.*
+*Live "Hybrid search ranking vs relevance-only" experiment in the Flagsmith dashboard: 300 users enrolled, 94% chance Variant_1 is best, +302.5% lift vs control — matching the independent report below.*
 
 `npm run report -- --prefix sim_` output, cross-checking the above against RankWars' own Postgres logs:
 
@@ -59,18 +59,18 @@ Exposed traffic per variant (users starting with "sim_"):
 ┌─────────┬───────────┬───────┬──────────┬────────┬─────────────────┬────────┬─────────────────┬─────────────────────┐
 │ (index) │ variant   │ users │ searches │ clicks │ converted_users │ ctr    │ conversion_rate │ mean_click_position │
 ├─────────┼───────────┼───────┼──────────┼────────┼─────────────────┼────────┼─────────────────┼─────────────────────┤
-│ 0       │ 'control' │ 147   │ 147      │ 2      │ 2               │ 0.0136 │ 0.0136          │ 3                   │
-│ 1       │ 'hybrid'  │ 153   │ 153      │ 30     │ 30              │ 0.1961 │ 0.1961          │ 2.2                 │
+│ 0       │ 'control' │ 140   │ 140      │ 5      │ 5               │ 0.0357 │ 0.0357          │ 3                   │
+│ 1       │ 'hybrid'  │ 160   │ 160      │ 23     │ 23              │ 0.1438 │ 0.1438          │ 1.78                │
 └─────────┴───────────┴───────┴──────────┴────────┴─────────────────┴────────┴─────────────────┴─────────────────────┘
 Hybrid vs control (per-user conversion):
 ┌──────────────────────────┬────────────┐
 │ (index)                  │ Values     │
 ├──────────────────────────┼────────────┤
-│ control conversion       │ '1.36%'    │
-│ hybrid conversion        │ '19.61%'   │
-│ relative lift            │ '1341.2%'  │
-│ z score                  │ '5.12'     │
-│ p-value (two-sided)      │ '< 0.0001' │
+│ control conversion       │ '3.57%'    │
+│ hybrid conversion        │ '14.37%'   │
+│ relative lift            │ '302.5%'   │
+│ z score                  │ '3.21'     │
+│ p-value (two-sided)      │ '0.0013'   │
 │ hypothesis (lift >= 10%) │ 'lift met' │
 └──────────────────────────┴────────────┘
 ```

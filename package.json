@@ -25,6 +25,7 @@
     "@flagsmith/nodejs": "^9.5.0",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.5",
     "pg": "^8.16.3",
     "zod": "^4.1.12"
   },

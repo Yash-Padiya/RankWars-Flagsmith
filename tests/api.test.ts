@@ -152,3 +152,32 @@ describe('development mode (override allowed)', () => {
     expect(body.variant).toBe('hybrid');
   });
 });
+
+describe('rate limiting', () => {
+  beforeEach(async () => {
+    server = createApp({
+      db,
+      experiment,
+      allowVariantOverride: false,
+      rateLimit: { windowMs: 60_000, max: 2 },
+    }).listen(0);
+    await new Promise((r) => server.once('listening', r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  it('answers normally under the limit, then 429s once it is exceeded', async () => {
+    expect((await search('wireless headphones')).status).toBe(200);
+    expect((await search('wireless headphones')).status).toBe(200);
+    const res = await search('wireless headphones');
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'too many requests, slow down' });
+  });
+
+  it('counts /search and /click against the same shared limit, per IP', async () => {
+    expect((await search('wireless headphones')).status).toBe(200);
+    expect((await search('wireless headphones')).status).toBe(200);
+    // Quota (2) is already spent by the two searches above, so even a
+    // well-formed click is rejected by the limiter before it reaches the route.
+    expect((await click({ searchLogId: 1, productId: 1, position: 1 })).status).toBe(429);
+  });
+});

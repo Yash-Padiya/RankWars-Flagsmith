@@ -39,6 +39,11 @@
       padding: 4px 12px; font-size: 0.875rem; background: var(--surface);
       color: var(--muted); border-color: var(--border);
     }
+    .about {
+      margin: 0 0 24px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--muted); font-size: 0.9rem; line-height: 1.5;
+    }
+    .about a { color: var(--accent); }
     .status { color: var(--muted); min-height: 1.5em; margin: 20px 0 8px; }
     ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .result {
@@ -59,6 +64,15 @@
     <h1>RankWars Shop</h1>
     <p class="tagline">Search 600 products across 10 categories.</p>
 
+    <p class="about">
+      You're part of a live A/B experiment: every search here is ranked by one of two
+      algorithms &mdash; relevance only, or relevance blended with popularity and rating &mdash;
+      chosen behind a Flagsmith feature flag. Which one you got stays hidden, by design,
+      so it can't bias your clicks.
+      <a href="https://github.com/Yash-Padiya/RankWars-Flagsmith" target="_blank" rel="noopener">
+        Read the hypothesis and results &rarr;</a>
+    </p>
+
     <form id="search-form" role="search">
       <input id="q" type="search" aria-label="Search products" placeholder="Try “wireless headphones”" autocomplete="off" maxlength="200" required />
       <button class="primary" type="submit">Search</button>
@@ -71,6 +85,7 @@
     <footer>
       <span>Visitor id: <code id="visitor"></code></span>
       <button class="link" id="new-visitor" type="button">Start as a new visitor</button>
+      <a class="link" href="https://github.com/Yash-Padiya/RankWars-Flagsmith" target="_blank" rel="noopener">View source on GitHub</a>
     </footer>
   </main>
 
@@ -79,7 +94,10 @@
     // every search and click, so Flagsmith can join exposure -> conversion.
     // The variant is deliberately never shown.
     const STORAGE_KEY = 'rankwars_visitor_id';
-    const SUGGESTIONS = ['wireless headphones', 'running shoes', 'laptop', 'office chair', 'coffee maker', 'monitor'];
+    const SUGGESTIONS = [
+      'wireless headphones', 'running shoes', 'laptop', 'office chair', 'coffee maker', 'monitor',
+      'smartphone', 'smartwatch', 'backpack', 'bluetooth speaker',
+    ];
     const price = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
 
     let memoryId = null; // used when localStorage is unavailable (private mode, blocked storage)
