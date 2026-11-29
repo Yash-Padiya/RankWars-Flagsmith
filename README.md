@@ -11,9 +11,9 @@ Built for the Flagsmith Experimentation Hackathon, Track 01: *Test Something Rea
 
 ## Demo video
 
-<video src="docs/video/rankwars-demo.mp4" controls poster="docs/screenshots/flagsmith-results.jpg" width="720"></video>
+[![Watch the demo video](docs/screenshots/flagsmith-results.jpg)](docs/video/rankwars-demo.mp4)
 
-Video not playing inline? [Watch/download it directly](docs/video/rankwars-demo.mp4).
+Click the image (or [this link](docs/video/rankwars-demo.mp4)) to watch — GitHub plays `.mp4` files inline on their own page.
 
 ---
 
