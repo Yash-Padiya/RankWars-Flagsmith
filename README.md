@@ -11,14 +11,7 @@ Built for the Flagsmith Experimentation Hackathon, Track 01: *Test Something Rea
 
 ## Demo video
 
-[![Watch the demo video](docs/screenshots/flagsmith-results.jpg)](docs/video/rankwars-demo.mp4)
-
-
-
-
 https://github.com/user-attachments/assets/c0ce946a-7ac0-4acc-b2ca-b7bb875d879d
-
-
 
 
 ---
