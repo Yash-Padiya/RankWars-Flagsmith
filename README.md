@@ -13,6 +13,7 @@ Built for the Flagsmith Experimentation Hackathon, Track 01: *Test Something Rea
 
 https://github.com/user-attachments/assets/c0ce946a-7ac0-4acc-b2ca-b7bb875d879d
 
+Can't see preview! [Click to get high quality video](https://github.com/Yash-Padiya/RankWars-Flagsmith/blob/master/docs/video/rankwars-demo.mp4)
 
 ---
 
