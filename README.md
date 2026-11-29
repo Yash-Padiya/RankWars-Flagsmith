@@ -9,6 +9,12 @@ and cross-checked against the app's own Postgres logs.
 
 Built for the Flagsmith Experimentation Hackathon, Track 01: *Test Something Real*.
 
+## Demo video
+
+<video src="docs/video/rankwars-demo.mp4" controls poster="docs/screenshots/flagsmith-results.jpg" width="720"></video>
+
+Video not playing inline? [Watch/download it directly](docs/video/rankwars-demo.mp4).
+
 ---
 
 ## Problem
